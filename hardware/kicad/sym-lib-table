@@ -1,0 +1,5 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Sensor_Custom")(type "KiCad")(uri "${KIPRJMOD}/libs/symbols/Sensor_Custom.kicad_sym")(options "")(descr "Project symbols: sensor and charger modules"))
+  (lib (name "ESP32_H2_MINI")(type "KiCad")(uri "${KIPRJMOD}/libs/symbols/ESP32H2-Supermini.kicad_sym")(options "")(descr "ESP32-H2 SuperMini board"))
+)

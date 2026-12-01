@@ -8,7 +8,8 @@ managed_components
 build_output.log
 build
 
-# KiCad: track only .kicad_pro, .kicad_sch and .kicad_pcb
+# KiCad: track the project (.kicad_pro/.kicad_sch/.kicad_pcb), the project
+# library tables (sym-lib-table, fp-lib-table) and hardware/kicad/libs/
 *-backups/
 fp-info-cache
 *.kicad_prl

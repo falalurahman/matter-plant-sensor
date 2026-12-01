@@ -1,0 +1,5 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "esp32h2_mini")(type "KiCad")(uri "${KIPRJMOD}/libs/footprints/esp32h2_mini.pretty")(options "")(descr "ESP32-H2 SuperMini board"))
+  (lib (name "Sensor_Custom")(type "KiCad")(uri "${KIPRJMOD}/libs/footprints/Sensor_Custom.pretty")(options "")(descr "Project footprints: sensor and charger modules"))
+)
