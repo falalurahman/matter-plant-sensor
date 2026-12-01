@@ -19,6 +19,9 @@ _autosave-*
 ~*.lck
 \#auto_saved_files\#
 
+# Python
+__pycache__/
+
 # macOS
 .DS_Store
 
