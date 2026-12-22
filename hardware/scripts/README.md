@@ -50,6 +50,17 @@ Freerouting is multi-threaded, so two runs can produce slightly different routin
 | 9 | `layerstats.py` | Reports track length per layer and the number of plane pieces. |
 | 10 | `kicad-cli pcb drc` | Runs DRC with a schematic parity check. |
 
+## Track widths
+
+| Net | Width | Set by |
+|---|---|---|
+| Battery to charger (`Net-(BT1-+)`, `Net-(BT1--)`) | 2 mm | Laid by hand and locked in `build_board.py`. The - track splits into four parallel 0.5 mm necks between the ESP32 pins. |
+| Battery, USB and 3.3 V | 0.8 mm | `Power` net class |
+| Sensor supply (`/SWITCHED_VCC`, `/SWITCHED_GND`) | 0.4 mm | `Switched` net class |
+| Signals | 0.3 mm | `Default` net class |
+
+When Freerouting can't fit a track, it can silently thin it to 0.15 mm. `hardware/kicad/matter-plant-sensor.kicad_dru` makes DRC fail if that happens to a power track. If it does, change the layout or the net class. Don't relax the rule.
+
 ## Where to change the layout
 
 The tunable values live in `build_board.py`:

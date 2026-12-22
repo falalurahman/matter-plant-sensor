@@ -1,0 +1,24 @@
+(version 1)
+
+# The manufacturer's minimum width (0.127 mm) says nothing about current.
+# These rules fail the check if a power track is routed too thin for its job.
+
+# Sensor supply, switched on for each reading: a few mA
+(rule "Switched supply width"
+	(constraint track_width (min 0.4mm))
+	(condition "A.hasNetclass('Switched')"))
+
+# Battery, USB and 3.3 V
+(rule "Power width"
+	(constraint track_width (min 0.8mm))
+	(condition "A.hasNetclass('Power')"))
+
+# Battery to charger: the whole charge and load current
+(rule "Battery width"
+	(constraint track_width (min 2mm))
+	(condition "A.NetName == 'Net-(BT1-+)' || A.NetName == 'Net-(BT1--)'"))
+
+# ...except the four parallel necks between the ESP32 pins
+(rule "Battery necks between ESP32 pins"
+	(constraint track_width (min 0.5mm))
+	(condition "A.NetName == 'Net-(BT1--)' && A.intersectsCourtyard('U1')"))

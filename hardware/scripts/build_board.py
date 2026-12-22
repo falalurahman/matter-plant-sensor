@@ -254,6 +254,46 @@ if SLOT_ENABLED:
     keepout("Thermal slot keep-out", SLOT_X0 - SLOT_W / 2 - m, SLOT_Y - SLOT_W / 2 - m,
             SLOT_X1 + SLOT_W / 2 + m, SLOT_Y + SLOT_W / 2 + m, pour=False)
 
+# Battery tracks: laid by hand and locked, because the autorouter necks them
+# down to 0.15 mm. They carry the whole charge and load current, unfused up to
+# the TP4056's protection, so they are 2 mm wide on the back. The - track has
+# to cross the ESP32's lower pin row, where it splits into four parallel
+# 0.5 mm necks (2 mm of copper in total), 4 mm long.
+BAT_W, NECK_W = 2.0, 0.5
+
+
+def fixed_track(net, width, *pts):
+    for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+        t = pcbnew.PCB_TRACK(board)
+        t.SetStart(V(xa, ya)); t.SetEnd(V(xb, yb))
+        t.SetWidth(mm(width)); t.SetLayer(pcbnew.B_Cu)
+        t.SetNet(nets[net]); t.SetLocked(True)
+        board.Add(t)
+
+
+def pad_xy(ref, num):
+    p = [q for q in board.FindFootprintByReference(ref).Pads() if q.GetNumber() == num][0].GetPosition()
+    return pcbnew.ToMM(p.x), pcbnew.ToMM(p.y)
+
+
+BNEG, BPOS = pad_nets[("BT1", "2")], pad_nets[("BT1", "1")]
+ex = {n: pad_xy("U1", str(n))[0] for n in range(3, 8)}       # ESP32 lower row, pins 3-7
+row = [q for q in board.FindFootprintByReference("U1").Pads() if q.GetNumber() == "5"][0].GetBoundingBox()
+ey = pcbnew.ToMM(row.GetCenter().y)                          # copper centre (the hole is off-centre)
+necks = [(ex[n] + ex[n + 1]) / 2 for n in range(3, 7)]
+ya, yb = ey - 2.9, ey + 2.9                                  # collector bars above/below the row
+bx, by = pad_xy("BT1", "2")
+fixed_track(BNEG, BAT_W, (bx, by), (bx, ya))
+fixed_track(BNEG, BAT_W, (necks[0], ya), (necks[-1], ya))
+for x in necks:
+    fixed_track(BNEG, NECK_W, (x, ya), (x, yb))
+fixed_track(BNEG, BAT_W, (necks[0], yb), (necks[-1], yb))
+cxb = 112.95                                                 # clear column between the resistor pads
+bm = pad_xy("U4", "4")
+fixed_track(BNEG, BAT_W, (cxb, yb), (cxb, bm[1]), bm)
+bp, ub = pad_xy("BT1", "1"), pad_xy("U4", "3")
+fixed_track(BPOS, BAT_W, bp, (bp[0], ub[1]), ub)
+
 board.BuildConnectivity()
 pcbnew.SaveBoard(PCB, board)
 bt = board.FindFootprintByReference("BT1")
